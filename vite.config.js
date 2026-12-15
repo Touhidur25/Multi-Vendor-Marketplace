@@ -1,18 +1,21 @@
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
-import path from 'path' 
+import path from 'path'
 
-// https://vite.dev/config/
-export default defineConfig({
-  devtools: {
-    // Remove this `apply` property to enable devtools for build as well
-    apply: 'serve',
-  },
-  plugins: [react(),tailwindcss()],
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src')
-    }
+export default defineConfig(() => {
+  // Test e Supabase env lagbe, tai .env.local theke clearly load kore dichhi
+  const env = loadEnv('development', process.cwd(), 'VITE_')
+
+  return {
+    plugins: [react(), tailwindcss()],
+    resolve: {
+      alias: { '@': path.resolve(__dirname, './src') },
+    },
+    test: {
+      environment: 'jsdom',
+      setupFiles: './src/test/setup.js',
+      env,
+    },
   }
 })
