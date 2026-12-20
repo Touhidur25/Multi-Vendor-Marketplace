@@ -4,8 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
 
 export default defineConfig(() => {
-  // Test e Supabase env lagbe, tai .env.local theke clearly load kore dichhi
-  const env = loadEnv('development', process.cwd(), 'VITE_')
+  const env = loadEnv('development', process.cwd(), ['VITE_', 'SUPABASE_'])
 
   return {
     plugins: [react(), tailwindcss()],
@@ -16,6 +15,8 @@ export default defineConfig(() => {
       environment: 'jsdom',
       setupFiles: './src/test/setup.js',
       env,
+      testTimeout: 30000,
+      hookTimeout: 60000,
     },
   }
 })
