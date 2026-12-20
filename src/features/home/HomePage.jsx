@@ -1,0 +1,134 @@
+import { Link } from 'react-router-dom'
+import {
+  BadgeCheck,
+  BookOpen,
+  RotateCcw,
+  ShoppingBasket,
+  Shirt,
+  Smartphone,
+  Sofa,
+  Sparkles,
+  Truck,
+} from 'lucide-react'
+import { buttonVariants } from '@/components/ui/button'
+import { SITE_NAME } from '@/config/site'
+import { useAuth } from '@/features/auth/useAuth'
+
+// Placeholder tiles. Replace with real categories from the database in Phase 3.
+const CATEGORY_TILES = [
+  { name: 'Electronics', icon: Smartphone },
+  { name: 'Fashion', icon: Shirt },
+  { name: 'Home and living', icon: Sofa },
+  { name: 'Beauty and health', icon: Sparkles },
+  { name: 'Groceries', icon: ShoppingBasket },
+  { name: 'Books and stationery', icon: BookOpen },
+]
+
+// Update this copy as each feature ships (tracking and returns come in later phases).
+const TRUST_POINTS = [
+  {
+    title: 'Reviewed sellers',
+    text: 'Every seller applies and is approved by our team before they can list.',
+    icon: BadgeCheck,
+  },
+  { title: 'Order tracking', text: 'Follow each order from confirmation to delivery.', icon: Truck },
+  { title: 'Returns and refunds', text: 'Request a return from your order page.', icon: RotateCcw },
+]
+
+const SELLER_CTA_CLASS =
+  'inline-flex h-10 shrink-0 items-center justify-center rounded-md bg-marigold px-6 text-sm font-medium text-marigold-foreground transition-colors hover:bg-marigold/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+
+function SellerCta({ user, roles }) {
+  if (!user) {
+    return (
+      <Link to="/signup" className={SELLER_CTA_CLASS}>
+        Create an account to apply
+      </Link>
+    )
+  }
+  if (roles.includes('seller')) {
+    return (
+      <Link to="/seller" className={SELLER_CTA_CLASS}>
+        Go to seller dashboard
+      </Link>
+    )
+  }
+  return (
+    <Link to="/become-a-seller" className={SELLER_CTA_CLASS}>
+      Apply to sell
+    </Link>
+  )
+}
+
+export default function HomePage() {
+  const { user, roles } = useAuth()
+
+  return (
+    <>
+      <section className="border-b bg-card">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 lg:grid-cols-2 lg:py-20">
+          <div>
+            <h1 className="max-w-xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+              Shop from many sellers. Check out once.
+            </h1>
+            <p className="mt-4 max-w-lg text-lg text-muted-foreground">
+              Browse independent shops, fill one cart with items from different sellers, and pay in a
+              single checkout.
+            </p>
+            {!user && (
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link to="/signup" className={buttonVariants({ size: 'lg' })}>
+                  Create account
+                </Link>
+                <Link to="/signup" className={buttonVariants({ size: 'lg', variant: 'outline' })}>
+                  Sell on {SITE_NAME}
+                </Link>
+              </div>
+            )}
+          </div>
+
+          <div>
+            <h2 className="mb-3 text-sm font-medium text-muted-foreground">Browse by category</h2>
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {CATEGORY_TILES.map(({ name, icon: Icon }) => (
+                <li key={name} className="flex flex-col gap-3 rounded-lg border bg-background p-4">
+                  <span className="grid size-10 place-items-center rounded-md bg-secondary text-primary">
+                    <Icon className="size-5" aria-hidden="true" />
+                  </span>
+                  <span className="text-sm font-medium">{name}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section aria-label="Why shop here" className="border-b">
+        <ul className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:grid-cols-3">
+          {TRUST_POINTS.map(({ title, text, icon: Icon }) => (
+            <li key={title} className="flex gap-3">
+              <Icon className="mt-0.5 size-6 shrink-0 text-primary" aria-hidden="true" />
+              <div>
+                <h2 className="font-semibold">{title}</h2>
+                <p className="text-sm text-muted-foreground">{text}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="bg-primary text-primary-foreground">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-12 sm:flex-row sm:items-center sm:justify-between">
+          <div className="max-w-xl">
+            <h2 className="text-2xl font-semibold tracking-tight">Have something to sell?</h2>
+            <p className="mt-2 text-primary-foreground/80">
+              Apply with your business details. Once our team approves you, you can list products and
+              manage orders from your seller dashboard.
+            </p>
+          </div>
+          <SellerCta user={user} roles={roles} />
+        </div>
+      </section>
+    </>
+  )
+}

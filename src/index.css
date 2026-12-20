@@ -128,3 +128,35 @@
     @apply font-sans;
     }
 }
+
+:root {
+  --radius: 0.5rem;
+  --background: #f6f7f5;
+  --foreground: #17211f;
+  --card: #ffffff;
+  --card-foreground: #17211f;
+  --popover: #ffffff;
+  --popover-foreground: #17211f;
+  --primary: #0b5d5a;
+  --primary-foreground: #ffffff;
+  --secondary: #e7eeec;
+  --secondary-foreground: #17211f;
+  --muted: #eef1ef;
+  --muted-foreground: #5b6866;
+  --accent: #e7eeec;
+  --accent-foreground: #17211f;
+  --destructive: #c03a2b;
+  --border: #dce3e0;
+  --input: #cbd5d2;
+  --ring: #0b5d5a;
+}
+
+@theme {
+  --color-marigold: #f2a33a;
+  --color-marigold-foreground: #3a2500;
+}
+
+body {
+  font-family: 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}

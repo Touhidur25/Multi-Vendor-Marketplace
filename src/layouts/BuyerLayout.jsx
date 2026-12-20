@@ -1,10 +1,15 @@
 import { Outlet } from 'react-router-dom'
+import SiteHeader from '@/components/layout/SiteHeader'
+import SiteFooter from '@/components/layout/SiteFooter'
 
 export default function BuyerLayout() {
   return (
-    <div className="min-h-screen">
-      <header className="border-b p-4 font-semibold">Marketplace</header>
-      <main className="p-4"><Outlet /></main>
+    <div className="flex min-h-screen flex-col">
+      <SiteHeader />
+      <main className="flex-1">
+        <Outlet />
+      </main>
+      <SiteFooter />
     </div>
   )
 }

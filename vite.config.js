@@ -4,6 +4,8 @@ import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
 
 export default defineConfig(() => {
+  // Tests need the Supabase env vars; load them from .env.local explicitly.
+  // Only VITE_* values ever reach the browser bundle. SUPABASE_* stays in tests.
   const env = loadEnv('development', process.cwd(), ['VITE_', 'SUPABASE_'])
 
   return {

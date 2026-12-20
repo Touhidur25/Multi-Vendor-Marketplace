@@ -5,13 +5,16 @@ import { RouterProvider } from 'react-router-dom'
 import './index.css'
 import { queryClient } from '@/app/queryClient'
 import { ErrorBoundary } from '@/app/ErrorBoundary'
+import { AuthProvider } from '@/features/auth/AuthProvider'
 import { router } from '@/routes'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
+        <AuthProvider>
+          <RouterProvider router={router} />
+        </AuthProvider>
       </QueryClientProvider>
     </ErrorBoundary>
   </StrictMode>,
