@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import PageHeader from '@/components/PageHeader'
 import Skeleton from '@/components/Skeleton'
+import StatusBadge from '@/components/StatusBadge'
+import { ROLE_TONE, STATUS_LABEL, STATUS_TONE } from '@/lib/tones'
 
 const ROLE_FILTERS = [
   { value: 'all', label: 'All' },
@@ -12,14 +14,6 @@ const ROLE_FILTERS = [
   { value: 'seller', label: 'Sellers' },
   { value: 'admin', label: 'Admins' },
 ]
-
-const ROLE_STYLES = {
-  buyer: 'bg-secondary text-primary',
-  seller: 'bg-marigold/20 text-marigold-foreground',
-  admin: 'bg-primary text-primary-foreground',
-  support: 'bg-muted text-foreground',
-  finance: 'bg-muted text-foreground',
-}
 
 export default function UsersPage() {
   const [roleFilter, setRoleFilter] = useState('all')
@@ -73,7 +67,11 @@ export default function UsersPage() {
         />
       </div>
 
-      {error && <p role="alert" className="text-sm text-destructive">{error.message}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error.message}
+        </p>
+      )}
 
       <div className="overflow-x-auto rounded-lg border bg-card shadow-sm">
         <table className="w-full text-left text-sm">
@@ -90,7 +88,9 @@ export default function UsersPage() {
             {isLoading &&
               Array.from({ length: 5 }).map((_, i) => (
                 <tr key={i} className="border-b last:border-0">
-                  <td colSpan={5} className="px-4 py-3"><Skeleton className="h-5 w-full" /></td>
+                  <td colSpan={5} className="px-4 py-3">
+                    <Skeleton className="h-5 w-full" />
+                  </td>
                 </tr>
               ))}
 
@@ -109,20 +109,16 @@ export default function UsersPage() {
                 <td className="px-4 py-3">
                   <ul className="flex flex-wrap gap-1.5">
                     {u.roles.map((role) => (
-                      <li key={role} className={`rounded px-2 py-0.5 text-xs font-medium ${ROLE_STYLES[role] ?? 'bg-muted'}`}>
-                        {role}
+                      <li key={role}>
+                        <StatusBadge tone={ROLE_TONE[role] ?? 'neutral'}>{role}</StatusBadge>
                       </li>
                     ))}
                   </ul>
                 </td>
                 <td className="px-4 py-3">
-                  <span
-                    className={`rounded px-2 py-0.5 text-xs font-medium ${
-                      u.status === 'active' ? 'bg-secondary text-primary' : 'bg-destructive/10 text-destructive'
-                    }`}
-                  >
-                    {u.status.replace('_', ' ')}
-                  </span>
+                  <StatusBadge tone={STATUS_TONE[u.status] ?? 'neutral'}>
+                    {STATUS_LABEL[u.status] ?? u.status}
+                  </StatusBadge>
                 </td>
                 <td className="px-4 py-3 text-muted-foreground">
                   {new Date(u.created_at).toLocaleDateString()}

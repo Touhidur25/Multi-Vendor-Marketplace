@@ -9,6 +9,11 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import TextField from '@/components/form/TextField'
 import SelectField from '@/components/form/SelectField'
 import TextareaField from '@/components/form/TextareaField'
+import Notice from '@/components/Notice'
+import PageHeader from '@/components/PageHeader'
+import Skeleton from '@/components/Skeleton'
+import StatusBadge from '@/components/StatusBadge'
+import { STATUS_LABEL, STATUS_TONE } from '@/lib/tones'
 import { useAuth } from '@/features/auth/useAuth'
 
 const schema = z.object({
@@ -82,7 +87,11 @@ function ApplicationForm({ existing, onSubmitted }) {
         hint="A few lines help our team review your application faster."
         registration={register('about')} error={errors.about} />
 
-      {serverError && <p role="alert" className="text-sm text-destructive">{serverError}</p>}
+      {serverError && (
+        <p role="alert" className="text-sm text-destructive">
+          {serverError}
+        </p>
+      )}
 
       <Button type="submit" size="lg" disabled={isSubmitting}>
         {isSubmitting ? 'Submitting…' : 'Submit application'}
@@ -114,37 +123,46 @@ export default function SellerApplyPage() {
     refreshAccount()
   }
 
+  const isSeller = roles.includes('seller')
+  const inReview = application && ['submitted', 'under_review'].includes(application.status)
+
   let content
   if (isLoading) {
-    content = <p className="text-sm text-muted-foreground">Loading…</p>
-  } else if (error) {
-    content = <p role="alert" className="text-sm text-destructive">{error.message}</p>
-  } else if (roles.includes('seller')) {
     content = (
-      <div className="space-y-4">
-        <p>Your seller account is active.</p>
-        <Link to="/seller" className={buttonVariants()}>Go to seller dashboard</Link>
+      <div className="space-y-3">
+        <Skeleton className="h-5 w-1/2" />
+        <Skeleton className="h-24 w-full" />
       </div>
     )
-  } else if (application && ['submitted', 'under_review'].includes(application.status)) {
+  } else if (error) {
+    content = <Notice tone="danger" title="Couldn’t load your application">{error.message}</Notice>
+  } else if (isSeller) {
     content = (
-      <div className="space-y-2 rounded-md border bg-background p-4">
-        <p className="font-medium">Your application is under review</p>
-        <p className="text-sm text-muted-foreground">
-          {application.business_name}, submitted on{' '}
-          {new Date(application.submitted_at).toLocaleDateString()}. We’ll update this page when our team has decided.
-        </p>
+      <div className="space-y-4">
+        <Notice tone="success" title="Your seller account is active">
+          You can now list products and manage orders.
+        </Notice>
+        <Link to="/seller" className={buttonVariants()}>
+          Go to seller dashboard
+        </Link>
       </div>
+    )
+  } else if (inReview) {
+    content = (
+      <Notice tone="warning" title="Your application is under review">
+        {application.business_name}, submitted on{' '}
+        {new Date(application.submitted_at).toLocaleDateString()}. We’ll update this page when our team
+        has decided.
+      </Notice>
     )
   } else {
     content = (
       <>
         {application?.status === 'rejected' && (
-          <div role="alert" className="mb-6 rounded-md border border-destructive/40 bg-destructive/5 p-4 text-sm">
-            <p className="font-medium">Your last application was not approved</p>
-            <p className="mt-1 text-muted-foreground">Reason: {application.rejection_reason}</p>
-            <p className="mt-1 text-muted-foreground">Update your details below and submit again.</p>
-          </div>
+          <Notice tone="danger" title="Your last application was not approved" className="mb-6">
+            <p>Reason: {application.rejection_reason}</p>
+            <p className="mt-1">Update your details below and submit again.</p>
+          </Notice>
         )}
         <ApplicationForm existing={application} onSubmitted={handleSubmitted} />
       </>
@@ -152,12 +170,19 @@ export default function SellerApplyPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
-      <h1 className="text-3xl font-bold tracking-tight">Become a seller</h1>
-      <p className="mt-2 text-muted-foreground">
-        Tell us about your business. Our team reviews every application before you can list products.
-      </p>
-      <div className="mt-8 rounded-lg border bg-card p-6">{content}</div>
+    <div className="mx-auto max-w-2xl space-y-6 px-4 py-10">
+      <PageHeader
+        title="Become a seller"
+        description="Tell us about your business. Our team reviews every application before you can list products."
+        actions={
+          application && !isSeller ? (
+            <StatusBadge tone={STATUS_TONE[application.status]}>
+              {STATUS_LABEL[application.status]}
+            </StatusBadge>
+          ) : null
+        }
+      />
+      <div className="rounded-lg border bg-card p-6 shadow-sm">{content}</div>
     </div>
   )
 }

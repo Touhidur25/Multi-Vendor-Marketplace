@@ -3,8 +3,9 @@ import { useQuery } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase/client'
 import PageHeader from '@/components/PageHeader'
 import Skeleton from '@/components/Skeleton'
+import StatusBadge from '@/components/StatusBadge'
 
-
+// "live" modules exist today. Everything else is on the roadmap.
 const MODULES = [
   { name: 'Seller applications', text: 'Review, approve or reject new sellers.', live: true, to: '/admin/seller-applications' },
   { name: 'Users', text: 'See every account and the roles it holds.', live: true, to: '/admin/users' },
@@ -45,8 +46,8 @@ export default function AdminOverviewPage() {
 
   const bars = apps
     ? [
-        { label: 'Pending', value: pending, className: 'bg-marigold' },
-        { label: 'Approved', value: apps.approved, className: 'bg-primary' },
+        { label: 'Pending', value: pending, className: 'bg-warning' },
+        { label: 'Approved', value: apps.approved, className: 'bg-success' },
         { label: 'Rejected', value: apps.rejected, className: 'bg-destructive' },
       ]
     : []
@@ -55,18 +56,33 @@ export default function AdminOverviewPage() {
     <div className="mx-auto max-w-7xl space-y-10 px-4 py-8">
       <PageHeader title="Overview" description="A snapshot of accounts and seller applications." />
 
-      {error && <p role="alert" className="text-sm text-destructive">{error.message}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error.message}
+        </p>
+      )}
 
       <section aria-label="Accounts">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard loading={isLoading} label="Total accounts" value={data?.users.total}
-            note={data ? `${data.users.new_last_7_days} joined in the last 7 days` : undefined} />
-          <StatCard loading={isLoading} label="Buyers" value={data?.roles.buyers}
-            note="Every account can shop, including sellers" />
-          <StatCard loading={isLoading} label="Sellers" value={data?.roles.sellers}
-            note="Approved sellers" />
-          <StatCard loading={isLoading} label="Admins" value={data?.roles.admins}
-            note={data ? `${data.users.suspended} suspended account(s)` : undefined} />
+          <StatCard
+            loading={isLoading}
+            label="Total accounts"
+            value={data?.users.total}
+            note={data ? `${data.users.new_last_7_days} joined in the last 7 days` : undefined}
+          />
+          <StatCard
+            loading={isLoading}
+            label="Buyers"
+            value={data?.roles.buyers}
+            note="Every account can shop, including sellers"
+          />
+          <StatCard loading={isLoading} label="Sellers" value={data?.roles.sellers} note="Approved sellers" />
+          <StatCard
+            loading={isLoading}
+            label="Admins"
+            value={data?.roles.admins}
+            note={data ? `${data.users.suspended} suspended account(s)` : undefined}
+          />
         </div>
       </section>
 
@@ -81,7 +97,7 @@ export default function AdminOverviewPage() {
           {pending > 0 && (
             <Link
               to="/admin/seller-applications"
-              className="rounded-md bg-marigold px-3 py-1.5 text-sm font-medium text-marigold-foreground hover:bg-marigold/90"
+              className="rounded-md bg-warning px-3 py-1.5 text-sm font-medium text-warning-foreground hover:bg-warning/90"
             >
               {pending} waiting for review
             </Link>
@@ -134,13 +150,7 @@ export default function AdminOverviewPage() {
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="font-medium">{m.name}</h3>
-                  <span
-                    className={`rounded px-2 py-0.5 text-xs font-medium ${
-                      m.live ? 'bg-secondary text-primary' : 'bg-muted text-muted-foreground'
-                    }`}
-                  >
-                    {m.live ? 'Live' : 'Planned'}
-                  </span>
+                  <StatusBadge tone={m.live ? 'success' : 'neutral'}>{m.live ? 'Live' : 'Planned'}</StatusBadge>
                 </div>
                 <p className="mt-1 text-sm text-muted-foreground">{m.text}</p>
               </div>
