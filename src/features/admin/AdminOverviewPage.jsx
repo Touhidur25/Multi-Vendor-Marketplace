@@ -4,16 +4,7 @@ import { supabase } from '@/lib/supabase/client'
 import PageHeader from '@/components/PageHeader'
 import Skeleton from '@/components/Skeleton'
 import StatusBadge from '@/components/StatusBadge'
-
-// "live" modules exist today. Everything else is on the roadmap.
-const MODULES = [
-  { name: 'Seller applications', text: 'Review, approve or reject new sellers.', live: true, to: '/admin/seller-applications' },
-  { name: 'Users', text: 'See every account and the roles it holds.', live: true, to: '/admin/users' },
-  { name: 'Categories and brands', text: 'Organise the catalog.', live: false },
-  { name: 'Product moderation', text: 'Approve products before they go live.', live: false },
-  { name: 'Orders and payments', text: 'Monitor orders and payment status.', live: false },
-  { name: 'Commissions, refunds and payouts', text: 'Settings, review and processing.', live: false },
-]
+import { MODULES } from './modules'
 
 function StatCard({ label, value, note, loading }) {
   return (

@@ -23,6 +23,8 @@ import AdminMfaPage from '@/features/admin/AdminMfaPage'
 import AdminOverviewPage from '@/features/admin/AdminOverviewPage'
 import UsersPage from '@/features/admin/UsersPage'
 import SellerApplicationsPage from '@/features/admin/SellerApplicationsPage'
+import CategoriesPage from '@/features/admin/CategoriesPage'
+import BrandsPage from '@/features/admin/BrandsPage'
 
 export const routes = [
   {
@@ -58,7 +60,7 @@ export const routes = [
               { path: 'forgot-password', element: <ForgotPasswordPage /> },
             ],
           },
-         
+          // Not guest-only: a password-recovery link signs the user in first
           { path: 'reset-password', element: <ResetPasswordPage /> },
         ],
       },
@@ -76,7 +78,7 @@ export const routes = [
         path: '/admin',
         element: <RequireRole role="admin" />,
         children: [
-          
+          // Reachable before the second factor is verified
           { element: <AuthLayout />, children: [{ path: 'mfa', element: <AdminMfaPage /> }] },
           {
             element: <RequireMfa />,
@@ -87,6 +89,8 @@ export const routes = [
                   { index: true, element: <AdminOverviewPage /> },
                   { path: 'users', element: <UsersPage /> },
                   { path: 'seller-applications', element: <SellerApplicationsPage /> },
+                  { path: 'categories', element: <CategoriesPage /> },
+                  { path: 'brands', element: <BrandsPage /> },
                 ],
               },
             ],
