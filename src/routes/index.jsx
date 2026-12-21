@@ -4,7 +4,13 @@ import AuthLayout from '@/layouts/AuthLayout'
 import SellerLayout from '@/layouts/SellerLayout'
 import AdminLayout from '@/layouts/AdminLayout'
 import RouteError from '@/components/RouteError'
-import { BlockRole, RequireAuth, RequireGuest, RequireRole } from '@/features/auth/guards'
+import {
+  BlockRole,
+  RequireAuth,
+  RequireGuest,
+  RequireMfa,
+  RequireRole,
+} from '@/features/auth/guards'
 import HomePage from '@/features/home/HomePage'
 import LoginPage from '@/features/auth/LoginPage'
 import SignupPage from '@/features/auth/SignupPage'
@@ -13,6 +19,7 @@ import ResetPasswordPage from '@/features/auth/ResetPasswordPage'
 import ForbiddenPage from '@/features/auth/ForbiddenPage'
 import AccountPage from '@/features/account/AccountPage'
 import SellerApplyPage from '@/features/seller/SellerApplyPage'
+import AdminMfaPage from '@/features/admin/AdminMfaPage'
 import AdminOverviewPage from '@/features/admin/AdminOverviewPage'
 import UsersPage from '@/features/admin/UsersPage'
 import SellerApplicationsPage from '@/features/admin/SellerApplicationsPage'
@@ -32,6 +39,7 @@ export const routes = [
             children: [
               { path: 'account', element: <AccountPage /> },
               {
+                // Admins can never be sellers, so they never see the application page
                 element: <BlockRole role="admin" to="/admin" />,
                 children: [{ path: 'become-a-seller', element: <SellerApplyPage /> }],
               },
@@ -50,7 +58,7 @@ export const routes = [
               { path: 'forgot-password', element: <ForgotPasswordPage /> },
             ],
           },
-  
+         
           { path: 'reset-password', element: <ResetPasswordPage /> },
         ],
       },
@@ -68,12 +76,19 @@ export const routes = [
         path: '/admin',
         element: <RequireRole role="admin" />,
         children: [
+          
+          { element: <AuthLayout />, children: [{ path: 'mfa', element: <AdminMfaPage /> }] },
           {
-            element: <AdminLayout />,
+            element: <RequireMfa />,
             children: [
-              { index: true, element: <AdminOverviewPage /> },
-              { path: 'users', element: <UsersPage /> },
-              { path: 'seller-applications', element: <SellerApplicationsPage /> },
+              {
+                element: <AdminLayout />,
+                children: [
+                  { index: true, element: <AdminOverviewPage /> },
+                  { path: 'users', element: <UsersPage /> },
+                  { path: 'seller-applications', element: <SellerApplicationsPage /> },
+                ],
+              },
             ],
           },
         ],

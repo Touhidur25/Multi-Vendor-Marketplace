@@ -13,6 +13,14 @@ async function fetchAccount(userId) {
   return { profile: profileRes.data, roles: rolesRes.data.map((r) => r.role) }
 }
 
+async function fetchMfaLevel() {
+  const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+  if (error) throw error
+  return { currentLevel: data.currentLevel, nextLevel: data.nextLevel }
+}
+
+const NO_MFA = { currentLevel: null, nextLevel: null }
+
 export function AuthProvider({ children }) {
   const queryClient = useQueryClient()
   const [session, setSession] = useState(null)
@@ -24,10 +32,10 @@ export function AuthProvider({ children }) {
       setInitializing(false)
     })
 
-    // Keep this callback synchronous: never await Supabase calls inside it.
     const { data } = supabase.auth.onAuthStateChange((event, newSession) => {
       setSession(newSession)
       if (event === 'SIGNED_OUT') queryClient.clear()
+      if (event === 'MFA_CHALLENGE_VERIFIED') queryClient.invalidateQueries({ queryKey: ['mfa'] })
     })
     return () => data.subscription.unsubscribe()
   }, [queryClient])
@@ -40,17 +48,36 @@ export function AuthProvider({ children }) {
     enabled: Boolean(userId),
   })
 
+  const mfaQuery = useQuery({
+    queryKey: ['mfa', userId],
+    queryFn: fetchMfaLevel,
+    enabled: Boolean(userId),
+  })
+
   const value = useMemo(
     () => ({
       session,
       user: session?.user ?? null,
       profile: account.data?.profile ?? null,
       roles: account.data?.roles ?? [],
-      loading: initializing || (Boolean(userId) && account.isLoading),
+      mfa: mfaQuery.data ?? NO_MFA,
+      loading:
+        initializing || (Boolean(userId) && (account.isLoading || mfaQuery.isLoading)),
       refreshAccount: () => queryClient.invalidateQueries({ queryKey: ['account'] }),
+
+      refreshMfa: () => queryClient.invalidateQueries({ queryKey: ['mfa'] }),
       signOut: () => supabase.auth.signOut(),
     }),
-    [session, account.data, account.isLoading, initializing, userId, queryClient],
+    [
+      session,
+      account.data,
+      account.isLoading,
+      mfaQuery.data,
+      mfaQuery.isLoading,
+      initializing,
+      userId,
+      queryClient,
+    ],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

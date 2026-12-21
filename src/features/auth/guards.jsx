@@ -29,7 +29,14 @@ export function RequireRole({ role }) {
   return <Outlet />
 }
 
-// Keeps a role out of a page 
+export function RequireMfa() {
+  const { mfa, loading } = useAuth()
+
+  if (loading) return <Loading />
+  if (mfa.currentLevel !== 'aal2') return <Navigate to="/admin/mfa" replace />
+  return <Outlet />
+}
+
 export function BlockRole({ role, to = '/' }) {
   const { roles, loading } = useAuth()
 
@@ -38,7 +45,6 @@ export function BlockRole({ role, to = '/' }) {
   return <Outlet />
 }
 
-// Login, signup and forgot-password are for logged-out visitors only
 export function RequireGuest() {
   const { user, loading } = useAuth()
   const location = useLocation()
