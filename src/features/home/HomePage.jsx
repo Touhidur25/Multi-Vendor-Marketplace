@@ -14,7 +14,6 @@ import { buttonVariants } from '@/components/ui/button'
 import { SITE_NAME } from '@/config/site'
 import { useAuth } from '@/features/auth/useAuth'
 
-// Placeholder tiles. Replace with real categories from the database in Phase 3.
 const CATEGORY_TILES = [
   { name: 'Electronics', icon: Smartphone },
   { name: 'Fashion', icon: Shirt },
@@ -24,7 +23,7 @@ const CATEGORY_TILES = [
   { name: 'Books and stationery', icon: BookOpen },
 ]
 
-// Update this copy as each feature ships (tracking and returns come in later phases).
+// Update this copy as each feature ships.
 const TRUST_POINTS = [
   {
     title: 'Reviewed sellers',
@@ -35,28 +34,52 @@ const TRUST_POINTS = [
   { title: 'Returns and refunds', text: 'Request a return from your order page.', icon: RotateCcw },
 ]
 
+const BUYER_STEPS = [
+  { title: 'Create an account', text: 'Sign up with your email and verify it.' },
+  { title: 'Fill one cart', text: 'Add items from as many sellers as you like.' },
+  { title: 'Pay once', text: 'One checkout, then follow each seller’s part of your order.' },
+]
+
+const SELLER_STEPS = [
+  { title: 'Apply', text: 'Share your business details from your account.' },
+  { title: 'Get approved', text: 'Our team reviews every application.' },
+  { title: 'Start selling', text: 'List products and manage orders from your seller dashboard.' },
+]
+
 const SELLER_CTA_CLASS =
   'inline-flex h-10 shrink-0 items-center justify-center rounded-md bg-marigold px-6 text-sm font-medium text-marigold-foreground transition-colors hover:bg-marigold/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 function SellerCta({ user, roles }) {
   if (!user) {
-    return (
-      <Link to="/signup" className={SELLER_CTA_CLASS}>
-        Create an account to apply
-      </Link>
-    )
+    return <Link to="/signup" className={SELLER_CTA_CLASS}>Create an account to apply</Link>
+  }
+  if (roles.includes('admin')) {
+    return <Link to="/admin" className={SELLER_CTA_CLASS}>Open admin dashboard</Link>
   }
   if (roles.includes('seller')) {
-    return (
-      <Link to="/seller" className={SELLER_CTA_CLASS}>
-        Go to seller dashboard
-      </Link>
-    )
+    return <Link to="/seller" className={SELLER_CTA_CLASS}>Go to seller dashboard</Link>
   }
+  return <Link to="/become-a-seller" className={SELLER_CTA_CLASS}>Apply to sell</Link>
+}
+
+function Steps({ heading, steps }) {
   return (
-    <Link to="/become-a-seller" className={SELLER_CTA_CLASS}>
-      Apply to sell
-    </Link>
+    <div>
+      <h3 className="text-lg font-semibold">{heading}</h3>
+      <ol className="mt-4 space-y-4">
+        {steps.map((step, i) => (
+          <li key={step.title} className="flex gap-4">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
+              {i + 1}
+            </span>
+            <div>
+              <p className="font-medium">{step.title}</p>
+              <p className="text-sm text-muted-foreground">{step.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
   )
 }
 
@@ -65,7 +88,7 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="border-b bg-card">
+      <section className="border-b bg-card bg-[radial-gradient(60%_60%_at_90%_0%,rgba(242,163,58,0.14),transparent)]">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 lg:grid-cols-2 lg:py-20">
           <div>
             <h1 className="max-w-xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
@@ -77,9 +100,7 @@ export default function HomePage() {
             </p>
             {!user && (
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link to="/signup" className={buttonVariants({ size: 'lg' })}>
-                  Create account
-                </Link>
+                <Link to="/signup" className={buttonVariants({ size: 'lg' })}>Create account</Link>
                 <Link to="/signup" className={buttonVariants({ size: 'lg', variant: 'outline' })}>
                   Sell on {SITE_NAME}
                 </Link>
@@ -91,7 +112,7 @@ export default function HomePage() {
             <h2 className="mb-3 text-sm font-medium text-muted-foreground">Browse by category</h2>
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {CATEGORY_TILES.map(({ name, icon: Icon }) => (
-                <li key={name} className="flex flex-col gap-3 rounded-lg border bg-background p-4">
+                <li key={name} className="flex flex-col gap-3 rounded-lg border bg-background p-4 shadow-sm">
                   <span className="grid size-10 place-items-center rounded-md bg-secondary text-primary">
                     <Icon className="size-5" aria-hidden="true" />
                   </span>
@@ -103,7 +124,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section aria-label="Why shop here" className="border-b">
+      <section aria-label="Why shop here" className="border-b bg-card">
         <ul className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:grid-cols-3">
           {TRUST_POINTS.map(({ title, text, icon: Icon }) => (
             <li key={title} className="flex gap-3">
@@ -115,6 +136,16 @@ export default function HomePage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="border-b">
+        <div className="mx-auto max-w-7xl px-4 py-14">
+          <h2 className="text-2xl font-semibold tracking-tight">How it works</h2>
+          <div className="mt-8 grid gap-10 md:grid-cols-2">
+            <Steps heading="For buyers" steps={BUYER_STEPS} />
+            <Steps heading="For sellers" steps={SELLER_STEPS} />
+          </div>
+        </div>
       </section>
 
       <section className="bg-primary text-primary-foreground">

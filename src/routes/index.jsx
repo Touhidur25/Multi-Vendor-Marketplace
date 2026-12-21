@@ -4,7 +4,7 @@ import AuthLayout from '@/layouts/AuthLayout'
 import SellerLayout from '@/layouts/SellerLayout'
 import AdminLayout from '@/layouts/AdminLayout'
 import RouteError from '@/components/RouteError'
-import { RequireAuth, RequireGuest, RequireRole } from '@/features/auth/guards'
+import { BlockRole, RequireAuth, RequireGuest, RequireRole } from '@/features/auth/guards'
 import HomePage from '@/features/home/HomePage'
 import LoginPage from '@/features/auth/LoginPage'
 import SignupPage from '@/features/auth/SignupPage'
@@ -13,6 +13,8 @@ import ResetPasswordPage from '@/features/auth/ResetPasswordPage'
 import ForbiddenPage from '@/features/auth/ForbiddenPage'
 import AccountPage from '@/features/account/AccountPage'
 import SellerApplyPage from '@/features/seller/SellerApplyPage'
+import AdminOverviewPage from '@/features/admin/AdminOverviewPage'
+import UsersPage from '@/features/admin/UsersPage'
 import SellerApplicationsPage from '@/features/admin/SellerApplicationsPage'
 
 export const routes = [
@@ -29,7 +31,10 @@ export const routes = [
             element: <RequireAuth />,
             children: [
               { path: 'account', element: <AccountPage /> },
-              { path: 'become-a-seller', element: <SellerApplyPage /> },
+              {
+                element: <BlockRole role="admin" to="/admin" />,
+                children: [{ path: 'become-a-seller', element: <SellerApplyPage /> }],
+              },
             ],
           },
         ],
@@ -45,7 +50,7 @@ export const routes = [
               { path: 'forgot-password', element: <ForgotPasswordPage /> },
             ],
           },
-          // Not guest-only: a password-recovery link signs the user in first
+  
           { path: 'reset-password', element: <ResetPasswordPage /> },
         ],
       },
@@ -53,7 +58,10 @@ export const routes = [
         path: '/seller',
         element: <RequireRole role="seller" />,
         children: [
-          { element: <SellerLayout />, children: [{ index: true, element: <p className="p-8">Seller home</p> }] },
+          {
+            element: <SellerLayout />,
+            children: [{ index: true, element: <p className="p-8">Seller home</p> }],
+          },
         ],
       },
       {
@@ -63,7 +71,8 @@ export const routes = [
           {
             element: <AdminLayout />,
             children: [
-              { index: true, element: <p className="p-8">Admin home</p> },
+              { index: true, element: <AdminOverviewPage /> },
+              { path: 'users', element: <UsersPage /> },
               { path: 'seller-applications', element: <SellerApplicationsPage /> },
             ],
           },

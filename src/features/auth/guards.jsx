@@ -2,7 +2,12 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from './useAuth'
 
 function Loading() {
-  return <p className="p-8 text-center">Loading…</p>
+  return (
+    <div role="status" aria-live="polite" className="grid min-h-[50vh] place-items-center">
+      <span className="size-8 animate-spin rounded-full border-2 border-border border-t-primary" />
+      <span className="sr-only">Loading</span>
+    </div>
+  )
 }
 
 export function RequireAuth() {
@@ -21,6 +26,15 @@ export function RequireRole({ role }) {
   if (loading) return <Loading />
   if (!user) return <Navigate to="/login" replace state={{ from: location }} />
   if (!roles.includes(role)) return <Navigate to="/forbidden" replace />
+  return <Outlet />
+}
+
+// Keeps a role out of a page 
+export function BlockRole({ role, to = '/' }) {
+  const { roles, loading } = useAuth()
+
+  if (loading) return <Loading />
+  if (roles.includes(role)) return <Navigate to={to} replace />
   return <Outlet />
 }
 

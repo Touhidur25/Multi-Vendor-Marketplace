@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { Search } from 'lucide-react'
+import { LayoutDashboard, LogOut, Search, ShieldCheck, Store, User } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
@@ -18,6 +18,7 @@ import { useAuth } from '@/features/auth/useAuth'
 export default function SiteHeader() {
   const navigate = useNavigate()
   const { user, profile, roles, signOut } = useAuth()
+
   const displayName = profile?.full_name || user?.email || ''
   const initials =
     displayName.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || '?'
@@ -25,11 +26,11 @@ export default function SiteHeader() {
   const isAdmin = roles.includes('admin')
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-card">
+    <header className="sticky top-0 z-40 border-b bg-card shadow-sm">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
         <SiteLogo />
 
-        {/* Search is a placeholder until products exist (Phase 3). */}
+
         <form
           role="search"
           onSubmit={(e) => e.preventDefault()}
@@ -52,31 +53,50 @@ export default function SiteHeader() {
             <DropdownMenu>
               <DropdownMenuTrigger
                 aria-label="Account menu"
-                className={cn(buttonVariants({ variant: 'ghost' }), 'gap-2 px-2')}
+                className={cn(buttonVariants({ variant: 'ghost' }), 'h-auto gap-2 px-2 py-1.5')}
               >
                 <span className="grid size-8 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
                   {initials}
                 </span>
                 <span className="hidden max-w-32 truncate text-sm sm:inline">{displayName}</span>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
+
+              <DropdownMenuContent align="end" className="w-60">
                 <DropdownMenuGroup>
-                  <DropdownMenuLabel className="truncate font-normal text-muted-foreground">
-                    {user.email}
+                  <DropdownMenuLabel className="font-normal">
+                    <span className="block truncate text-sm font-medium text-foreground">{displayName}</span>
+                    <span className="block truncate text-xs text-muted-foreground">{user.email}</span>
                   </DropdownMenuLabel>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => navigate('/account')}>My account</DropdownMenuItem>
-                {isSeller ? (
-                  <DropdownMenuItem onClick={() => navigate('/seller')}>Seller dashboard</DropdownMenuItem>
+
+                <DropdownMenuItem onClick={() => navigate('/account')}>
+                  <User className="size-4" aria-hidden="true" />
+                  My account
+                </DropdownMenuItem>
+
+                {isAdmin ? (
+                  <DropdownMenuItem onClick={() => navigate('/admin')}>
+                    <ShieldCheck className="size-4" aria-hidden="true" />
+                    Admin dashboard
+                  </DropdownMenuItem>
+                ) : isSeller ? (
+                  <DropdownMenuItem onClick={() => navigate('/seller')}>
+                    <LayoutDashboard className="size-4" aria-hidden="true" />
+                    Seller dashboard
+                  </DropdownMenuItem>
                 ) : (
-                  <DropdownMenuItem onClick={() => navigate('/become-a-seller')}>Become a seller</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate('/become-a-seller')}>
+                    <Store className="size-4" aria-hidden="true" />
+                    Become a seller
+                  </DropdownMenuItem>
                 )}
-                {isAdmin && (
-                  <DropdownMenuItem onClick={() => navigate('/admin')}>Admin</DropdownMenuItem>
-                )}
+
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => signOut()}>Log out</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => signOut()}>
+                  <LogOut className="size-4" aria-hidden="true" />
+                  Log out
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
