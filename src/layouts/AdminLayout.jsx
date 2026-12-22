@@ -23,6 +23,7 @@ export default function AdminLayout() {
             <NavLink to="/admin" end className={navClass}>Overview</NavLink>
             <NavLink to="/admin/users" className={navClass}>Users</NavLink>
             <NavLink to="/admin/seller-applications" className={navClass}>Seller applications</NavLink>
+            <NavLink to="/admin/stores" className={navClass}>Stores</NavLink>
             <NavLink to="/admin/categories" className={navClass}>Categories</NavLink>
             <NavLink to="/admin/brands" className={navClass}>Brands</NavLink>
           </nav>

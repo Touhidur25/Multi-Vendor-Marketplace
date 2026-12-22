@@ -19,10 +19,13 @@ import ResetPasswordPage from '@/features/auth/ResetPasswordPage'
 import ForbiddenPage from '@/features/auth/ForbiddenPage'
 import AccountPage from '@/features/account/AccountPage'
 import SellerApplyPage from '@/features/seller/SellerApplyPage'
+import SellerOverviewPage from '@/features/seller/SellerOverviewPage'
+import StorePage from '@/features/seller/StorePage'
 import AdminMfaPage from '@/features/admin/AdminMfaPage'
 import AdminOverviewPage from '@/features/admin/AdminOverviewPage'
 import UsersPage from '@/features/admin/UsersPage'
 import SellerApplicationsPage from '@/features/admin/SellerApplicationsPage'
+import AdminStoresPage from '@/features/admin/AdminStoresPage'
 import CategoriesPage from '@/features/admin/CategoriesPage'
 import BrandsPage from '@/features/admin/BrandsPage'
 
@@ -70,7 +73,10 @@ export const routes = [
         children: [
           {
             element: <SellerLayout />,
-            children: [{ index: true, element: <p className="p-8">Seller home</p> }],
+            children: [
+              { index: true, element: <SellerOverviewPage /> },
+              { path: 'store', element: <StorePage /> },
+            ],
           },
         ],
       },
@@ -89,6 +95,7 @@ export const routes = [
                   { index: true, element: <AdminOverviewPage /> },
                   { path: 'users', element: <UsersPage /> },
                   { path: 'seller-applications', element: <SellerApplicationsPage /> },
+                  { path: 'stores', element: <AdminStoresPage /> },
                   { path: 'categories', element: <CategoriesPage /> },
                   { path: 'brands', element: <BrandsPage /> },
                 ],
