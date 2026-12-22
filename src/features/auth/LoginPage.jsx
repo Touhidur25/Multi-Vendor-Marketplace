@@ -7,6 +7,8 @@ import { supabase } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import TextField from '@/components/form/TextField'
 import AuthCard from './AuthCard'
+import GoogleButton from './GoogleButton'
+import OrDivider from './OrDivider'
 import { useAuth } from './useAuth'
 
 const schema = z.object({
@@ -78,6 +80,9 @@ export default function LoginPage() {
         </>
       }
     >
+      <GoogleButton />
+      <OrDivider />
+
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <TextField id="email" label="Email" type="email" autoComplete="email"
           registration={register('email')} error={errors.email} />
@@ -93,11 +98,13 @@ export default function LoginPage() {
         </div>
 
         {serverError && (
-          <p role="alert" className="text-sm text-destructive">{serverError}</p>
+          <p role="alert" className="text-sm text-destructive">
+            {serverError}
+          </p>
         )}
 
         {needsVerification && (
-          <div role="alert" className="rounded-md border border-marigold/50 bg-marigold/10 p-3 text-sm">
+          <div role="alert" className="rounded-md border border-warning/50 bg-warning/15 p-3 text-sm">
             <p className="font-medium">Verify your email to log in</p>
             <p className="mt-1 text-muted-foreground">
               We sent a link when you signed up. Click it, then log in.

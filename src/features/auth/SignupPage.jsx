@@ -7,6 +7,8 @@ import { supabase } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import TextField from '@/components/form/TextField'
 import AuthCard from './AuthCard'
+import GoogleButton from './GoogleButton'
+import OrDivider from './OrDivider'
 
 const schema = z.object({
   full_name: z.string().trim().min(2, 'Enter your name'),
@@ -72,7 +74,11 @@ export default function SignupPage() {
         <Button type="button" variant="outline" className="mt-4" onClick={resend}>
           Resend email
         </Button>
-        {resendMessage && <p role="status" className="mt-2 text-sm">{resendMessage}</p>}
+        {resendMessage && (
+          <p role="status" className="mt-2 text-sm">
+            {resendMessage}
+          </p>
+        )}
       </AuthCard>
     )
   }
@@ -90,6 +96,9 @@ export default function SignupPage() {
         </>
       }
     >
+      <GoogleButton label="Sign up with Google" />
+      <OrDivider />
+
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <TextField id="full_name" label="Full name" autoComplete="name"
           registration={register('full_name')} error={errors.full_name} />
@@ -100,7 +109,9 @@ export default function SignupPage() {
           registration={register('password')} error={errors.password} />
 
         {serverError && (
-          <p role="alert" className="text-sm text-destructive">{serverError}</p>
+          <p role="alert" className="text-sm text-destructive">
+            {serverError}
+          </p>
         )}
 
         <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
