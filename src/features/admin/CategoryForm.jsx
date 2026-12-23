@@ -149,7 +149,6 @@ export default function CategoryForm({ category, categories, onDone, onCancel })
       }
       onDone()
     } catch (err) {
-      // Don't leave an orphan upload behind when saving failed
       if (newPath) await removeImage(CATEGORY_BUCKET, newPath)
       setServerError(err.code === '23505' ? 'That slug is already used. Choose another.' : err.message)
     }

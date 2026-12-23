@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 import { Circle, CircleCheck } from 'lucide-react'
+import { supabase } from '@/lib/supabase/client'
 import { buttonVariants } from '@/components/ui/button'
 import Notice from '@/components/Notice'
 import PageHeader from '@/components/PageHeader'
@@ -20,8 +22,26 @@ function checklistFor(store) {
   ]
 }
 
+const PRODUCT_TILES = [
+  { status: 'draft', label: 'Drafts', box: 'bg-muted' },
+  { status: 'pending_review', label: 'In review', box: 'bg-warning/15' },
+  { status: 'published', label: 'Published', box: 'bg-success/10' },
+  { status: 'rejected', label: 'Rejected', box: 'bg-destructive/5' },
+]
+
 export default function SellerOverviewPage() {
   const { data: store, isLoading, error } = useMyStore()
+
+  const { data: counts } = useQuery({
+    queryKey: ['seller-product-counts', store?.id],
+    enabled: Boolean(store),
+    staleTime: 0,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('products').select('status').eq('store_id', store.id)
+      if (error) throw error
+      return data.reduce((acc, p) => ({ ...acc, [p.status]: (acc[p.status] ?? 0) + 1 }), {})
+    },
+  })
 
   if (isLoading) {
     return (
@@ -56,6 +76,7 @@ export default function SellerOverviewPage() {
 
   const items = checklistFor(store)
   const done = items.filter((i) => i.done).length
+  const total = Object.values(counts ?? {}).reduce((sum, n) => sum + n, 0)
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-8">
@@ -70,6 +91,36 @@ export default function SellerOverviewPage() {
           Buyers can’t see it right now. Contact support to have it reviewed.
         </Notice>
       )}
+
+      <section className="rounded-lg border bg-card p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-semibold">Products</h2>
+            <p className="text-sm text-muted-foreground">
+              {counts ? `${total} in total` : 'Loading…'}
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <Link to="/seller/products" className={buttonVariants({ variant: 'outline' })}>
+              Manage products
+            </Link>
+            {store.status === 'active' && (
+              <Link to="/seller/products/new" className={buttonVariants()}>
+                Add product
+              </Link>
+            )}
+          </div>
+        </div>
+
+        <dl className="mt-5 grid gap-3 sm:grid-cols-4">
+          {PRODUCT_TILES.map((t) => (
+            <div key={t.status} className={`rounded-md p-4 ${t.box}`}>
+              <dt className="text-sm text-muted-foreground">{t.label}</dt>
+              <dd className="mt-1 text-2xl font-bold">{counts?.[t.status] ?? 0}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
       <section className="rounded-lg border bg-card p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -102,10 +153,6 @@ export default function SellerOverviewPage() {
           ))}
         </ul>
       </section>
-
-      <Notice tone="info" title="Products are coming next">
-        Listing products is the next step we’re building. You’ll add and manage them from here.
-      </Notice>
     </div>
   )
 }

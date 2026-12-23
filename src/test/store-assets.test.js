@@ -20,6 +20,13 @@ const publicUrl = (p) => serviceClient.storage.from(BUCKET).getPublicUrl(p).data
 const upload = (client, path, body = PNG, contentType = 'image/png') =>
   client.storage.from(BUCKET).upload(path, body, { contentType })
 
+// Asks the Storage API directly. The public URL goes through a CDN cache, which can keep
+// serving a file for a while after it was deleted, so it can't prove a delete.
+async function objectExists(p) {
+  const { data, error } = await serviceClient.storage.from(BUCKET).download(p)
+  return !error && Boolean(data)
+}
+
 async function createStore(owner, suffix) {
   const { data, error } = await serviceClient
     .from('stores')
@@ -94,11 +101,11 @@ describe('store-public-assets bucket', () => {
 
     const { data: denied } = await otherSeller.client.storage.from(BUCKET).remove([path])
     expect(denied ?? []).toEqual([])
-    expect((await fetch(publicUrl(path))).status).toBe(200)
+    expect(await objectExists(path)).toBe(true)
 
     const { data: removed, error } = await seller.client.storage.from(BUCKET).remove([path])
     expect(error).toBeNull()
     expect(removed).toHaveLength(1)
-    expect((await fetch(publicUrl(path))).ok).toBe(false)
+    expect(await objectExists(path)).toBe(false)
   })
 })

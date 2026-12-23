@@ -24,6 +24,7 @@ export default function SellerLayout() {
           </div>
           <nav aria-label="Seller" className="flex gap-1 overflow-x-auto">
             <NavLink to="/seller" end className={navClass}>Overview</NavLink>
+            <NavLink to="/seller/products" className={navClass}>Products</NavLink>
             <NavLink to="/seller/store" className={navClass}>Store</NavLink>
           </nav>
           <div className="ml-auto flex items-center gap-4 text-sm">

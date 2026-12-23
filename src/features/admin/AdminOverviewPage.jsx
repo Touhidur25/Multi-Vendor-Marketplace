@@ -43,9 +43,13 @@ export default function AdminOverviewPage() {
       ]
     : []
 
+  const products = data?.products
+  const stores = data?.stores
+  const waitingProducts = products?.pending_review ?? 0
+
   return (
     <div className="mx-auto max-w-7xl space-y-10 px-4 py-8">
-      <PageHeader title="Overview" description="A snapshot of accounts and seller applications." />
+      <PageHeader title="Overview" description="A snapshot of accounts, sellers and the catalog." />
 
       {error && (
         <p role="alert" className="text-sm text-destructive">
@@ -73,6 +77,46 @@ export default function AdminOverviewPage() {
             label="Admins"
             value={data?.roles.admins}
             note={data ? `${data.users.suspended} suspended account(s)` : undefined}
+          />
+        </div>
+      </section>
+
+      <section aria-label="Catalog">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold">Catalog</h2>
+          {waitingProducts > 0 && (
+            <Link
+              to="/admin/products"
+              className="rounded-md bg-warning px-3 py-1.5 text-sm font-medium text-warning-foreground hover:bg-warning/90"
+            >
+              {waitingProducts} product{waitingProducts === 1 ? '' : 's'} waiting for review
+            </Link>
+          )}
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard
+            loading={isLoading}
+            label="Stores"
+            value={stores?.total}
+            note={stores ? `${stores.active} active, ${stores.suspended} suspended` : undefined}
+          />
+          <StatCard
+            loading={isLoading}
+            label="Published products"
+            value={products?.published}
+            note="Visible to buyers"
+          />
+          <StatCard
+            loading={isLoading}
+            label="Waiting for review"
+            value={products?.pending_review}
+            note="Submitted by sellers"
+          />
+          <StatCard
+            loading={isLoading}
+            label="Rejected products"
+            value={products?.rejected}
+            note={products ? `${products.draft} drafts, ${products.archived} archived` : undefined}
           />
         </div>
       </section>

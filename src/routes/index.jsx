@@ -21,11 +21,15 @@ import AccountPage from '@/features/account/AccountPage'
 import SellerApplyPage from '@/features/seller/SellerApplyPage'
 import SellerOverviewPage from '@/features/seller/SellerOverviewPage'
 import StorePage from '@/features/seller/StorePage'
+import ProductsPage from '@/features/seller/products/ProductsPage'
+import NewProductPage from '@/features/seller/products/NewProductPage'
+import ProductEditorPage from '@/features/seller/products/ProductEditorPage'
 import AdminMfaPage from '@/features/admin/AdminMfaPage'
 import AdminOverviewPage from '@/features/admin/AdminOverviewPage'
 import UsersPage from '@/features/admin/UsersPage'
 import SellerApplicationsPage from '@/features/admin/SellerApplicationsPage'
 import AdminStoresPage from '@/features/admin/AdminStoresPage'
+import AdminProductsPage from '@/features/admin/AdminProductsPage'
 import CategoriesPage from '@/features/admin/CategoriesPage'
 import BrandsPage from '@/features/admin/BrandsPage'
 
@@ -76,6 +80,9 @@ export const routes = [
             children: [
               { index: true, element: <SellerOverviewPage /> },
               { path: 'store', element: <StorePage /> },
+              { path: 'products', element: <ProductsPage /> },
+              { path: 'products/new', element: <NewProductPage /> },
+              { path: 'products/:productId', element: <ProductEditorPage /> },
             ],
           },
         ],
@@ -96,6 +103,7 @@ export const routes = [
                   { path: 'users', element: <UsersPage /> },
                   { path: 'seller-applications', element: <SellerApplicationsPage /> },
                   { path: 'stores', element: <AdminStoresPage /> },
+                  { path: 'products', element: <AdminProductsPage /> },
                   { path: 'categories', element: <CategoriesPage /> },
                   { path: 'brands', element: <BrandsPage /> },
                 ],

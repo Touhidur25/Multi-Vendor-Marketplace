@@ -104,7 +104,9 @@ describe('stores', () => {
     const { error } = await seller.client.from('stores').insert(store('one'))
     expect(error).toBeNull()
 
-    const { data } = await seller.client.from('stores').select('id, owner_id').single()
+    // Active stores are public and other test files create stores too, so always filter
+    const { data } = await seller.client
+      .from('stores').select('id, owner_id').eq('owner_id', seller.id).single()
     expect(data.owner_id).toBe(seller.id)
     storeId = data.id
   })
@@ -135,9 +137,8 @@ describe('stores', () => {
     const before = await anon.from('stores').select('id').eq('id', storeId)
     expect(before.data).toHaveLength(1)
 
-    const denied = await otherSeller.client
-      .from('stores').select('id').eq('id', storeId)
-    expect(denied.data).toHaveLength(1) // public read of an active store
+    const otherSellerView = await otherSeller.client.from('stores').select('id').eq('id', storeId)
+    expect(otherSellerView.data).toHaveLength(1) // an active store is public
 
     const notAdmin = await seller.client.rpc('admin_set_store_status', {
       p_store_id: storeId,

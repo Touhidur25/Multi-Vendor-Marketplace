@@ -14,11 +14,14 @@ export const STATUS_TONE = {
   draft: 'neutral',
   submitted: 'warning',
   under_review: 'warning',
+  pending_review: 'warning',
   approved: 'success',
+  published: 'success',
   rejected: 'danger',
   active: 'success',
   suspended: 'danger',
   closed: 'neutral',
+  archived: 'neutral',
   deletion_requested: 'warning',
 }
 
@@ -26,11 +29,14 @@ export const STATUS_LABEL = {
   draft: 'Draft',
   submitted: 'Pending',
   under_review: 'Under review',
+  pending_review: 'In review',
   approved: 'Approved',
+  published: 'Published',
   rejected: 'Rejected',
   active: 'Active',
   suspended: 'Suspended',
   closed: 'Closed',
+  archived: 'Archived',
   deletion_requested: 'Deletion requested',
 }
 

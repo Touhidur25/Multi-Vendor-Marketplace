@@ -16,6 +16,13 @@ let path
 
 const publicUrl = (p) => serviceClient.storage.from(BUCKET).getPublicUrl(p).data.publicUrl
 
+// Asks the Storage API directly. The public URL goes through a CDN cache, which can keep
+// serving a file for a while after it was deleted, so it can't prove a delete.
+async function objectExists(p) {
+  const { data, error } = await serviceClient.storage.from(BUCKET).download(p)
+  return !error && Boolean(data)
+}
+
 beforeAll(async () => {
   admin = await createTestUser('admin') // verified authenticator (aal2) automatically
   buyer = await createTestUser('buyer')
@@ -62,8 +69,7 @@ describe('category-images bucket', () => {
     const { data } = await buyer.client.storage.from(BUCKET).remove([path])
     expect(data ?? []).toEqual([])
 
-    const res = await fetch(publicUrl(path))
-    expect(res.status).toBe(200)
+    expect(await objectExists(path)).toBe(true)
   })
 
   it('lets an admin delete an image', async () => {
@@ -71,7 +77,6 @@ describe('category-images bucket', () => {
     expect(error).toBeNull()
     expect(data).toHaveLength(1)
 
-    const res = await fetch(publicUrl(path))
-    expect(res.ok).toBe(false)
+    expect(await objectExists(path)).toBe(false)
   })
 })
