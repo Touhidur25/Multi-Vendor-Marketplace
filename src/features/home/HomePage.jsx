@@ -1,29 +1,16 @@
 import { Link } from 'react-router-dom'
-import {
-  BadgeCheck,
-  BookOpen,
-  RotateCcw,
-  ShoppingBasket,
-  Shirt,
-  Smartphone,
-  Sofa,
-  Sparkles,
-  Truck,
-} from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { BadgeCheck, RotateCcw, Tag, Truck } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button'
 import { SITE_NAME } from '@/config/site'
+import { CATEGORY_BUCKET, publicImageUrl } from '@/lib/storage'
 import { useAuth } from '@/features/auth/useAuth'
+import { childrenOf } from '@/features/storefront/categoryTree'
+import { fetchListing } from '@/features/storefront/listing'
+import ProductGrid, { ProductGridSkeleton } from '@/features/storefront/ProductGrid'
+import { useCategories } from '@/features/storefront/useCategories'
 
-const CATEGORY_TILES = [
-  { name: 'Electronics', icon: Smartphone },
-  { name: 'Fashion', icon: Shirt },
-  { name: 'Home and living', icon: Sofa },
-  { name: 'Beauty and health', icon: Sparkles },
-  { name: 'Groceries', icon: ShoppingBasket },
-  { name: 'Books and stationery', icon: BookOpen },
-]
-
-// Update this copy as each feature ships.
+// Update this copy as each feature ships (tracking and returns come in later phases).
 const TRUST_POINTS = [
   {
     title: 'Reviewed sellers',
@@ -85,11 +72,23 @@ function Steps({ heading, steps }) {
 
 export default function HomePage() {
   const { user, roles } = useAuth()
+  const { categories } = useCategories()
+  const topCategories = childrenOf(categories, null).slice(0, 6)
+
+  const { data: arrivals, isLoading: arrivalsLoading } = useQuery({
+    queryKey: ['home-new-arrivals'],
+    staleTime: 30_000,
+    queryFn: () => fetchListing({ sort: 'newest', page: 1 }),
+  })
 
   return (
     <>
       <section className="border-b bg-card bg-[radial-gradient(60%_60%_at_90%_0%,rgba(242,163,58,0.14),transparent)]">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 lg:grid-cols-2 lg:py-20">
+        <div
+          className={`mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 lg:py-20 ${
+            topCategories.length > 0 ? 'lg:grid-cols-2' : ''
+          }`}
+        >
           <div>
             <h1 className="max-w-xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
               Shop from many sellers. Check out once.
@@ -98,29 +97,66 @@ export default function HomePage() {
               Browse independent shops, fill one cart with items from different sellers, and pay in a
               single checkout.
             </p>
-            {!user && (
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link to="/signup" className={buttonVariants({ size: 'lg' })}>Create account</Link>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link to="/search" className={buttonVariants({ size: 'lg' })}>
+                Browse products
+              </Link>
+              {!user && (
                 <Link to="/signup" className={buttonVariants({ size: 'lg', variant: 'outline' })}>
                   Sell on {SITE_NAME}
                 </Link>
-              </div>
-            )}
+              )}
+            </div>
           </div>
 
-          <div>
-            <h2 className="mb-3 text-sm font-medium text-muted-foreground">Browse by category</h2>
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {CATEGORY_TILES.map(({ name, icon: Icon }) => (
-                <li key={name} className="flex flex-col gap-3 rounded-lg border bg-background p-4 shadow-sm">
-                  <span className="grid size-10 place-items-center rounded-md bg-secondary text-primary">
-                    <Icon className="size-5" aria-hidden="true" />
-                  </span>
-                  <span className="text-sm font-medium">{name}</span>
-                </li>
-              ))}
-            </ul>
+          {topCategories.length > 0 && (
+            <div>
+              <h2 className="mb-3 text-sm font-medium text-muted-foreground">Browse by category</h2>
+              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {topCategories.map((c) => {
+                  const image = publicImageUrl(CATEGORY_BUCKET, c.image_path)
+                  return (
+                    <li key={c.id}>
+                      <Link
+                        to={`/category/${c.slug}`}
+                        className="flex h-full flex-col gap-3 rounded-lg border bg-background p-4 shadow-sm transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      >
+                        <span className="grid size-10 place-items-center overflow-hidden rounded-md bg-secondary text-primary">
+                          {image ? (
+                            <img src={image} alt="" className="size-full object-cover" />
+                          ) : (
+                            <Tag className="size-5" aria-hidden="true" />
+                          )}
+                        </span>
+                        <span className="text-sm font-medium">{c.name}</span>
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section aria-label="New arrivals" className="border-b">
+        <div className="mx-auto max-w-7xl space-y-6 px-4 py-12">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h2 className="text-2xl font-semibold tracking-tight">New arrivals</h2>
+            <Link to="/search" className="text-sm font-medium text-primary hover:underline">
+              View all products
+            </Link>
           </div>
+
+          {arrivalsLoading ? (
+            <ProductGridSkeleton />
+          ) : arrivals?.rows.length ? (
+            <ProductGrid products={arrivals.rows} />
+          ) : (
+            <p className="rounded-lg border bg-card p-8 text-center text-muted-foreground">
+              Products will show up here as soon as sellers publish them.
+            </p>
+          )}
         </div>
       </section>
 

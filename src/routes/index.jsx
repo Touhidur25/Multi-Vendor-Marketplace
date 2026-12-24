@@ -12,6 +12,10 @@ import {
   RequireRole,
 } from '@/features/auth/guards'
 import HomePage from '@/features/home/HomePage'
+import CategoryPage from '@/features/storefront/CategoryPage'
+import SearchPage from '@/features/storefront/SearchPage'
+import ProductPage from '@/features/storefront/ProductPage'
+import StorePublicPage from '@/features/storefront/StorePublicPage'
 import LoginPage from '@/features/auth/LoginPage'
 import SignupPage from '@/features/auth/SignupPage'
 import ForgotPasswordPage from '@/features/auth/ForgotPasswordPage'
@@ -42,6 +46,10 @@ export const routes = [
         element: <BuyerLayout />,
         children: [
           { index: true, element: <HomePage /> },
+          { path: 'search', element: <SearchPage /> },
+          { path: 'category/:slug', element: <CategoryPage /> },
+          { path: 'product/:storeSlug/:productSlug', element: <ProductPage /> },
+          { path: 'store/:slug', element: <StorePublicPage /> },
           { path: 'forbidden', element: <ForbiddenPage /> },
           {
             element: <RequireAuth />,

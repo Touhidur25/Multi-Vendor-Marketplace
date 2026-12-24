@@ -1,8 +1,10 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { LayoutDashboard, LogOut, Search, ShieldCheck, Store, User } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
+import { cleanSearch } from '@/lib/storefront'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,7 +19,21 @@ import { useAuth } from '@/features/auth/useAuth'
 
 export default function SiteHeader() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { user, profile, roles, signOut } = useAuth()
+
+  // Keep the box in step with the address bar: show the current search on /search, clear it elsewhere
+  const urlQuery = location.pathname === '/search' ? new URLSearchParams(location.search).get('q') ?? '' : ''
+  const [term, setTerm] = useState(urlQuery)
+  useEffect(() => {
+    setTerm(urlQuery)
+  }, [urlQuery])
+
+  function onSearch(e) {
+    e.preventDefault()
+    const q = cleanSearch(term)
+    navigate(q ? `/search?q=${encodeURIComponent(q)}` : '/search')
+  }
 
   const displayName = profile?.full_name || user?.email || ''
   const initials =
@@ -30,11 +46,10 @@ export default function SiteHeader() {
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
         <SiteLogo />
 
-
         <form
           role="search"
-          onSubmit={(e) => e.preventDefault()}
-          className="relative order-last w-full  md:max-w-xl md:flex-1"
+          onSubmit={onSearch}
+          className="relative order-last w-full md:order-none md:max-w-xl md:flex-1"
         >
           <Search
             className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -42,8 +57,10 @@ export default function SiteHeader() {
           />
           <Input
             type="search"
-            aria-label="Search products and shops"
-            placeholder="Search products and shops"
+            aria-label="Search products"
+            placeholder="Search products"
+            value={term}
+            onChange={(e) => setTerm(e.target.value)}
             className="h-10 bg-background pl-9"
           />
         </form>
